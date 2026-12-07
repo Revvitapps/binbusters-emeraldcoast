@@ -18,6 +18,7 @@
 - 2026-11-18: The hero trailer photo now reads 850-396-2908. The digits were rebuilt from the photo's own glyphs (a 9 is the 6 turned over), and the blacks and tires were deepened so it looks newer. See `scripts/trailer-swap-number.py` and `scripts/trailer-deepen-blacks.py` (run in that order on the 530 original from git history); the AI-made 850 version on static.magica.com could not be downloaded.
 - 2026-11-16: DNS switched; the site is live on Vercel. Lead email goes through Jarrett's own Resend account (domain verified, sender leads@binbusters-emeraldcoast.com) to jarrett@binbusters-emeraldcoast.com; a live test lead arrived. Old values for rollback: `A @ 162.159.140.166`, `CNAME www sites.ludicrous.cloud`. New: `A @ 216.150.1.1`, `CNAME www cc53ae1b859741ae.vercel-dns-016.com`.
 
+- 2026-12-07: Workspace aliases support@, sales@, admin@, leads@, info@, billing@ and dmarc@ all deliver to jarrett@. The site now shows info@ everywhere (contact, footer, legal pages, llms.txt, LocalBusiness email and a customer-service ContactPoint). `brand.email` is a constant, no longer the `NEXT_PUBLIC_BRAND_EMAIL` env var. Lead emails default to sending from leads@ and reply to the customer, or to info@ when the customer gave no email. DNS checked: Google SPF, Google DKIM and Resend DKIM/send records are live; DMARC needs `rua=mailto:dmarc@`. The sitemap already lists every indexable page (`/review` is noindex on purpose).
 - 2026-11-24: SEO scorecard fixes. The sitemap no longer stamps one shared lastmod on every URL. Opening hours are still not in the LocalBusiness schema: they wait on question 5 below.
 
 ### Open questions for Jarrett
@@ -39,9 +40,9 @@ Last audited 2026-11-09. Rerun `npm run build && npm run check:seo && npm run ch
 | robots / sitemap / llms.txt | Generated from `content/site.ts`; AI crawlers allowed. Sitemap URLs carry no lastmod (2026-11-24: the one shared date was dropped). |
 | Titles / descriptions / headings | `check:seo` passing (24 static pages). |
 | Schema | LocalBusiness + HomeAndConstructionBusiness, Service, OfferCatalog, Person (owner), WebSite, FAQPage, BreadcrumbList, per-town Service. |
-| NAP | Phone (850) 396-2908, Gmail address until Workspace; service-area business, no street address. BBB shows a wrong phone. |
+| NAP | Phone (850) 396-2908, info@binbusters-emeraldcoast.com; service-area business, no street address. BBB shows a wrong phone. |
 | GA4 | Not created yet (needs Jarrett's Google account). Tag ready via `NEXT_PUBLIC_GA_ID`; events: book_start, book_click, call_click, sms_click, email_click, review_click, generate_lead. |
 | IndexNow | Key file in `public/`; GitHub Action pings on production deploys. Not run yet (site not live). |
 | Search Console / Bing | Not set up (needs Jarrett's Google account and a DNS TXT). |
-| Email DNS | Google Workspace MX/SPF/DKIM, Resend DKIM + send records, DMARC p=none (2026-11-16). |
+| Email DNS | Google Workspace MX/SPF/DKIM, Resend DKIM + send records, DMARC p=none (2026-11-16). Add rua=mailto:dmarc@ (2026-12-07). |
 | Google Business Profile | Exists (5.0, 15 reviews), owned by Jarrett. Category should add bin cleaning; website should point to the new home page. |

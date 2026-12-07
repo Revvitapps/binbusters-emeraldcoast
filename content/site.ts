@@ -17,7 +17,10 @@ export const brand = {
     "Veteran-owned trash can cleaning in Fort Walton Beach, Destin, Navarre, Niceville and nearby. We sanitize and deodorize your bins at the curb with 200° water.",
   phone: env("NEXT_PUBLIC_BRAND_PHONE") ?? "(850) 396-2908",
   phoneE164: env("NEXT_PUBLIC_BRAND_PHONE_E164") ?? "+18503962908",
-  email: env("NEXT_PUBLIC_BRAND_EMAIL") ?? "jarrettgordon8@gmail.com",
+  // Public address. Workspace aliases (info@, support@, sales@, leads@, billing@, admin@, dmarc@) all land in jarrett@.
+  // Not read from env on purpose: NEXT_PUBLIC_BRAND_EMAIL in Vercel still says jarrett@ and would win.
+  email: "info@binbusters-emeraldcoast.com",
+  leadsEmail: "leads@binbusters-emeraldcoast.com",
   // Service-area business: no street address is published unless the owner asks for it.
   region: "Florida",
   regionCode: "FL",

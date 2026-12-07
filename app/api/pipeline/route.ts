@@ -1,3 +1,4 @@
+import { brand } from "@/content/site";
 import { leadSummary, type Lead } from "@/lib/pipeline";
 
 // Receives leads from the site. Delivery is optional and configured by env:
@@ -44,9 +45,10 @@ export async function POST(req: Request) {
         method: "POST",
         headers: { Authorization: `Bearer ${process.env.RESEND_API_KEY}`, "Content-Type": "application/json" },
         body: JSON.stringify({
-          from: process.env.LEAD_EMAIL_FROM || "Bin Busters website <onboarding@resend.dev>",
+          from: process.env.LEAD_EMAIL_FROM || `Bin Busters website <${brand.leadsEmail}>`,
           to: process.env.LEAD_EMAIL_TO.split(",").map((s) => s.trim()),
-          reply_to: lead.email || undefined,
+          // Reply goes straight to the customer; with no customer email, replies land in info@.
+          reply_to: lead.email || brand.email,
           subject:
             lead.source === "quick"
               ? `Booking started in Jobber${lead.name ? ` by ${lead.name}` : ""}${lead.town ? ` (${lead.town})` : ""}`

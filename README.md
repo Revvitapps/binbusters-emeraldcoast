@@ -26,7 +26,6 @@ All optional; see [.env.example](.env.example).
 | `NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION`, `NEXT_PUBLIC_BING_SITE_VERIFICATION` | Search Console / Bing meta tags |
 | `NEXT_PUBLIC_BRAND_GBP_URL` | Business Profile link, adds `sameAs` + `hasMap` |
 | `NEXT_PUBLIC_GBP_REVIEW_URL` | Direct "write a review" link for `/review` |
-| `NEXT_PUBLIC_BRAND_EMAIL` | Overrides the email shown everywhere |
 | `NEXT_PUBLIC_BOOKING_URL` | Jobber work-request link |
 | `RESEND_API_KEY`, `LEAD_EMAIL_TO`, `LEAD_EMAIL_FROM` | Email each web lead |
 | `PIPELINE_WEBHOOK_URL` | Post each lead to Zapier, Make, Slack or a CRM |

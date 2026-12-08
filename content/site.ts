@@ -25,6 +25,10 @@ export const brand = {
   bookingUrl:
     env("NEXT_PUBLIC_BOOKING_URL") ??
     "https://clienthub.getjobber.com/client_hubs/5f0fc032-0a72-403a-9d37-10238d156c60/public/work_request/new",
+  // Jobber's embed endpoint for the same request form (what its "embed on your website" code loads).
+  bookingEmbedUrl:
+    env("NEXT_PUBLIC_BOOKING_EMBED_URL") ??
+    "https://clienthub.getjobber.com/client_hubs/5f0fc032-0a72-403a-9d37-10238d156c60/public/work_request/embedded_work_request_form",
   owner: {
     name: "Jarrett Gordon",
     jobTitle: "Owner",

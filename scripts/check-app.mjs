@@ -91,36 +91,34 @@ try {
     const price = await page.locator(".price-line p span").first().innerText();
     if (price !== "$45") fail.push(`funnel price for quarterly + 2 bins = ${price}, expected $45`);
     await page.getByRole("button", { name: "Next" }).click();
-    await page.fill('input[autocomplete="name"]', "Test Person");
-    await page.fill('input[autocomplete="tel"]', "8505550100");
-    await page.fill('input[autocomplete="street-address"]', "1 Test St");
-    if (SHOTS) await page.screenshot({ path: `${SHOTS}/funnel-details.png` });
-    await page.getByRole("button", { name: "Request my clean" }).click();
-    await page.getByRole("link", { name: "Finish booking" }).waitFor();
+    // Last step is Jarrett's Jobber request form inside the page (or a link to it if Jobber can't be reached).
+    await page.locator(".jobber-form iframe, .jobber-form .warn").first().waitFor();
+    if (!(await page.getByText("tick Quarterly").count()) && !(await page.locator("strong", { hasText: "Quarterly" }).count()))
+      fail.push("funnel form step does not repeat the chosen plan");
     if (SHOTS) await page.screenshot({ path: `${SHOTS}/funnel-done.png` });
     // Ask drawer
     await ctx.close();
   }
-  // Quick book: on home, pricing and /book step 1; one tap opens Jobber and sends a "quick" lead.
+  // Quick book on home and pricing, and the skip link on /book, all open the Jobber form step.
   for (const p of ["/", "/pricing", "/book"]) {
     const ctx = await browser.newContext({ ...devices["iPhone 13"] });
     const page = await ctx.newPage();
     await page.goto(BASE + p, { waitUntil: "networkidle" });
-    const link = page.locator(".quick-book").getByRole("link", { name: "Book now" });
-    if (!(await link.count())) {
-      fail.push(`${p}: no quick book`);
-      await ctx.close();
-      continue;
+    if (p === "/book") await page.getByRole("button", { name: "Skip straight to the booking form" }).click();
+    else {
+      const link = page.locator(".quick-book").getByRole("link", { name: "Book now" });
+      if (!(await link.count())) {
+        fail.push(`${p}: no quick book`);
+        await ctx.close();
+        continue;
+      }
+      await link.click();
     }
-    if (!(await link.getAttribute("href"))?.includes("clienthub.getjobber.com")) fail.push(`${p}: quick book does not point to Jobber`);
-    await page.locator(".quick-book").getByLabel(/Phone or email/).fill("8505550100");
-    const [req] = await Promise.all([
-      page.waitForRequest((r) => r.url().endsWith("/api/pipeline") && r.method() === "POST"),
-      ctx.waitForEvent("page"),
-      link.click(),
-    ]);
-    const body = req.postDataJSON();
-    if (body.source !== "quick" || body.phone !== "8505550100") fail.push(`${p}: quick book sent ${JSON.stringify(body)}`);
+    try {
+      await page.locator(".jobber-form iframe, .jobber-form .warn").first().waitFor({ timeout: 15000 });
+    } catch {
+      fail.push(`${p}: quick book did not reach the Jobber form`);
+    }
     await ctx.close();
   }
   log("quick book: done");

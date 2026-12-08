@@ -68,6 +68,7 @@ export function BookFunnel({
 
   return (
     <div id="funnel" className="funnel card">
+      {(step < 3 || priced) && (
       <ol className="funnel-steps" aria-label="Progress">
         {STEP_NAMES.map((n, i) => (
           <li key={n} className={i < step ? "done" : i === step ? "now" : ""} aria-current={i === step ? "step" : undefined}>
@@ -76,6 +77,7 @@ export function BookFunnel({
           </li>
         ))}
       </ol>
+      )}
 
       {step === 0 && (
         <section aria-labelledby="f0">

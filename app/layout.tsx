@@ -19,7 +19,7 @@ export const metadata: Metadata = {
   title: { default: `Trash Can Cleaning Fort Walton Beach & Destin | ${brand.shortName}`, template: `%s | ${brand.shortName}` },
   description: brand.description,
   applicationName: brand.name,
-  appleWebApp: { capable: true, title: "Bin Busters", statusBarStyle: "black-translucent" },
+  appleWebApp: { capable: true, title: "Bin Busters", statusBarStyle: "default" },
   icons: { apple: "/pwa/apple-touch-icon.png" },
   other: { "apple-mobile-web-app-capable": "yes", "mobile-web-app-capable": "yes" },
   verification: {

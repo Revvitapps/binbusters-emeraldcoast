@@ -100,7 +100,7 @@ export function Pricing({ headingLevel = 2, quickFrom }: { headingLevel?: 2 | 3;
             </div>
           ))}
         </div>
-        {quickFrom && <QuickBook from={quickFrom} id="quick-book" />}
+        {quickFrom && <QuickBook id="quick-book" />}
       </div>
     </section>
   );

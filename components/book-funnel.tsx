@@ -1,23 +1,33 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
-import { Check, ChevronLeft, ExternalLink, MapPin, MessageSquare, Minus, Phone, Plus } from "lucide-react";
+import { useCallback, useEffect, useState } from "react";
+import { Check, ChevronLeft, MapPin, MessageSquare, Minus, Phone, Plus } from "lucide-react";
 import { brand, plans, priceFor, serviceZips, towns } from "@/content/site";
-import { leadSummary, smsHref, upsertContact, type Lead } from "@/lib/pipeline";
-import { QuickBook } from "@/components/quick-book";
+import { leadSummary, smsHref } from "@/lib/pipeline";
+import { JobberForm } from "@/components/jobber-form";
 
-type Step = 0 | 1 | 2 | 3 | 4;
-const STEP_NAMES = ["Your area", "How often", "How many bins", "Your details", "Done"];
+type Step = 0 | 1 | 2 | 3;
+const STEP_NAMES = ["Your area", "How often", "How many bins", "Book"];
+// How each plan is worded on Jarrett's Jobber request form, so we can tell people which box to tick.
+const JOBBER_PLAN_LABEL: Record<string, string> = { monthly: "Monthly", quarterly: "Quarterly", "one-time": "One time" };
 
-export function BookFunnel({ initialPlan, initialTown }: { initialPlan?: string; initialTown?: string }) {
-  const [step, setStep] = useState<Step>(0);
+export function BookFunnel({
+  initialPlan,
+  initialTown,
+  startAtForm,
+}: {
+  initialPlan?: string;
+  initialTown?: string;
+  /** "Book now" buttons open the page straight on the Jobber form. */
+  startAtForm?: boolean;
+}) {
+  const [step, setStep] = useState<Step>(startAtForm ? 3 : 0);
   const [zip, setZip] = useState("");
   const [town, setTown] = useState(initialTown ?? "");
   const [plan, setPlan] = useState(initialPlan && plans.some((p) => p.id === initialPlan) ? initialPlan : "monthly");
   const [bins, setBins] = useState(1);
-  const [form, setForm] = useState({ name: "", phone: "", email: "", address: "", notes: "" });
-  const [sending, setSending] = useState(false);
-  const [delivered, setDelivered] = useState<boolean | null>(null);
+  // True once they walked through the price steps, so the form step can repeat their choice.
+  const [priced, setPriced] = useState(false);
 
   // Restore an unfinished request (and remember progress) on this device.
   useEffect(() => {
@@ -28,15 +38,14 @@ export function BookFunnel({ initialPlan, initialTown }: { initialPlan?: string;
         if (saved.town) setTown(saved.town);
         if (saved.plan) setPlan(saved.plan);
         if (saved.bins) setBins(saved.bins);
-        if (saved.form) setForm((f) => ({ ...f, ...saved.form }));
       }
     } catch {}
   }, [initialPlan]);
   useEffect(() => {
     try {
-      localStorage.setItem("bb.draft", JSON.stringify({ zip, town, plan, bins, form }));
+      localStorage.setItem("bb.draft", JSON.stringify({ zip, town, plan, bins }));
     } catch {}
-  }, [zip, town, plan, bins, form]);
+  }, [zip, town, plan, bins]);
 
   const zipTowns = serviceZips[zip.trim()] ?? [];
   const zipKnown = zip.trim().length === 5 && zipTowns.length > 0;
@@ -48,41 +57,19 @@ export function BookFunnel({ initialPlan, initialTown }: { initialPlan?: string;
   const townName = towns.find((t) => t.slug === town)?.name;
   const planObj = plans.find((p) => p.id === plan)!;
   const price = priceFor(plan, bins);
-  const lead: Lead = useMemo(
-    () => ({
-      source: "book",
-      ...form,
-      zip,
-      town: townName,
-      plan: planObj.name,
-      bins,
-      price,
-    }),
-    [form, zip, townName, planObj.name, bins, price],
+  const scrollToTop = useCallback(
+    () => requestAnimationFrame(() => document.getElementById("funnel")?.scrollIntoView({ behavior: "smooth", block: "start" })),
+    [],
   );
-  const canContact = form.name.trim() && (form.phone.trim().length >= 10 || /.+@.+\..+/.test(form.email)) && form.address.trim();
-
   const go = (s: Step) => {
     setStep(s);
-    requestAnimationFrame(() => document.getElementById("funnel")?.scrollIntoView({ behavior: "smooth", block: "start" }));
+    scrollToTop();
   };
-
-  async function submit(e: React.FormEvent) {
-    e.preventDefault();
-    if (!canContact || sending) return;
-    setSending(true);
-    const r = await upsertContact(lead);
-    setDelivered(r.delivered);
-    setSending(false);
-    try { localStorage.removeItem("bb.draft"); } catch {}
-    window.dispatchEvent(new Event("bb:installable"));
-    go(4);
-  }
 
   return (
     <div id="funnel" className="funnel card">
       <ol className="funnel-steps" aria-label="Progress">
-        {STEP_NAMES.slice(0, 4).map((n, i) => (
+        {STEP_NAMES.map((n, i) => (
           <li key={n} className={i < step ? "done" : i === step ? "now" : ""} aria-current={i === step ? "step" : undefined}>
             <span>{i < step ? <Check size={14} aria-hidden /> : i + 1}</span>
             {n}
@@ -135,7 +122,12 @@ export function BookFunnel({ initialPlan, initialTown }: { initialPlan?: string;
           <div className="funnel-or" role="separator">
             <span>or</span>
           </div>
-          <QuickBook compact from="booking page" zip={zip} town={townName} plan={initialPlan ? planObj.name : undefined} />
+          <p className="muted funnel-skip">
+            Know what you want already?{" "}
+            <button type="button" className="linkish" onClick={() => go(3)} data-event="book_start">
+              Skip straight to the booking form
+            </button>
+          </p>
         </section>
       )}
 
@@ -182,66 +174,57 @@ export function BookFunnel({ initialPlan, initialTown }: { initialPlan?: string;
             </button>
           </div>
           <PriceLine plan={planObj.name} cadence={planObj.cadence} price={price} bins={bins} town={townName} />
-          <Nav back={() => go(1)} next={() => go(3)} />
+          <Nav
+            back={() => go(1)}
+            next={() => {
+              setPriced(true);
+              go(3);
+            }}
+          />
         </section>
       )}
 
       {step === 3 && (
-        <form aria-labelledby="f3" onSubmit={submit}>
-          <h2 id="f3">Where should we come?</h2>
-          <PriceLine plan={planObj.name} cadence={planObj.cadence} price={price} bins={bins} town={townName} />
-          <label className="field">
-            <span>Name</span>
-            <input required autoComplete="name" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
-          </label>
-          <label className="field">
-            <span>Mobile phone</span>
-            <input type="tel" autoComplete="tel" value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} />
-          </label>
-          <label className="field">
-            <span>Email</span>
-            <input type="email" autoComplete="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} />
-          </label>
-          <label className="field">
-            <span>Street address</span>
-            <input required autoComplete="street-address" value={form.address} onChange={(e) => setForm({ ...form, address: e.target.value })} />
-          </label>
-          <label className="field">
-            <span>Anything we should know? (optional)</span>
-            <textarea rows={2} placeholder="Trash day, gate code, rental check-in..." value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} />
-          </label>
-          <p className="muted small">We need a phone or email to confirm your first clean. We never share your details.</p>
-          <div className="funnel-nav">
-            <button type="button" className="btn btn-ghost" onClick={() => go(2)}>
-              <ChevronLeft size={18} aria-hidden /> Back
-            </button>
-            <button className="btn" type="submit" disabled={!canContact || sending}>
-              {sending ? "Sending..." : "Request my clean"}
-            </button>
-          </div>
-        </form>
-      )}
-
-      {step === 4 && (
-        <section aria-labelledby="f4" className="done-step">
-          <h2 id="f4">Last step: pick your date in Jobber</h2>
-          <PriceLine plan={planObj.name} cadence={planObj.cadence} price={price} bins={bins} town={townName} />
+        <section aria-labelledby="f3" className="done-step">
+          <h2 id="f3">Book your first clean</h2>
+          {priced && <PriceLine plan={planObj.name} cadence={planObj.cadence} price={price} bins={bins} town={townName} />}
           <p>
-            {delivered ? "Jarrett has your details. " : ""}
-            Your clean is booked once you finish in our secure Jobber scheduler: choose your first clean and save your card for
-            billing. It takes about a minute.
+            Fill in this form and your request goes straight onto Jarrett&apos;s schedule.{" "}
+            {priced ? (
+              <>
+                In the form, tick <strong>{JOBBER_PLAN_LABEL[plan] ?? planObj.name}</strong> and enter <strong>{bins}</strong> can
+                {bins > 1 ? "s" : ""}.{" "}
+              </>
+            ) : (
+              <>
+                Monthly is ${plans[0].price}, every 12 weeks ${plans[1].price} and a one-time clean ${plans[2].price}, each with one can
+                included and ${brand.extraBinPrice} per extra can.{" "}
+              </>
+            )}
+            He&apos;ll confirm your first clean by text or email.
           </p>
-          <a className="btn btn-lg funnel-jobber" href={brand.bookingUrl} target="_blank" rel="noopener" data-event="book_click">
-            Finish booking <ExternalLink size={18} aria-hidden />
-          </a>
-          <p className="muted small funnel-alt">Can&apos;t use the scheduler right now?</p>
+          <JobberForm onScrollTop={scrollToTop} />
+          <p className="muted small funnel-alt">Booking form not working for you? Text or call Jarrett instead.</p>
           <div className="row funnel-alt-row">
-            <a className="btn btn-ghost" href={smsHref(brand.phoneE164, leadSummary(lead))} data-event="sms_click">
+            <a
+              className="btn btn-ghost"
+              href={smsHref(
+                brand.phoneE164,
+                leadSummary(priced ? { source: "book", zip, town: townName, plan: planObj.name, bins, price } : { source: "book", zip, town: townName }),
+              )}
+              data-event="sms_click"
+            >
               <MessageSquare size={18} aria-hidden /> Text my request
             </a>
             <a className="btn btn-ghost" href={`tel:${brand.phoneE164}`} data-event="call_click">
               <Phone size={18} aria-hidden /> Call {brand.phone}
             </a>
+          </div>
+          <div className="funnel-nav">
+            <button type="button" className="btn btn-ghost" onClick={() => go(priced ? 2 : 0)}>
+              <ChevronLeft size={18} aria-hidden /> {priced ? "Back" : "See prices first"}
+            </button>
+            <span />
           </div>
         </section>
       )}

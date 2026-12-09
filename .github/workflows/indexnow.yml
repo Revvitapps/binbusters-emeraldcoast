@@ -1,14 +1,38 @@
 name: IndexNow
+
+# Pings Bing and the other IndexNow engines with every sitemap URL after each
+# successful production deploy. Vercel reports this repo's deploys to GitHub as
+# commit statuses (context "Vercel"), not GitHub deployments, so the `status`
+# event is what fires here; `deployment_status` stays for projects that send it.
 on:
   deployment_status:
+  status:
   workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: indexnow
+  cancel-in-progress: false
+
 jobs:
   ping:
-    if: github.event_name == 'workflow_dispatch' || (github.event.deployment_status.state == 'success' && github.event.deployment.environment == 'Production')
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event_name == 'deployment_status' &&
+        github.event.deployment_status.state == 'success' &&
+        github.event.deployment.environment == 'Production') ||
+      (github.event_name == 'status' &&
+        github.event.context == 'Vercel' &&
+        github.event.state == 'success' &&
+        contains(github.event.branches.*.name, 'main'))
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      # Give the CDN a moment to serve the new sitemap.
+      - run: sleep 20
       - run: node scripts/indexnow.mjs

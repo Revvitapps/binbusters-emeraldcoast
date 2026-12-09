@@ -41,7 +41,8 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   const isProd = process.env.VERCEL_ENV === "production";
   // GA4 loads on Vercel production only; previews stay silent.
-  const gaId = isProd ? process.env.NEXT_PUBLIC_GA_ID : undefined;
+  // GA4: account "Bin Busters", property binbusters-emeraldcoast.com (Matthew@revvit.io, 2026-12-09).
+  const gaId = isProd ? (process.env.NEXT_PUBLIC_GA_ID ?? "").trim() || "G-Q9TWXMKT1X" : undefined;
   return (
     <html lang="en" className={`${display.variable} ${body.variable} ${mono.variable}`}>
       <body>

@@ -41,7 +41,7 @@
 }
 
 * { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; scroll-padding-top: 88px; }
+html { -webkit-text-size-adjust: 100%; scroll-padding-top: calc(88px + env(safe-area-inset-top)); }
 body {
   margin: 0;
   font-family: var(--font-body), system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
@@ -89,7 +89,7 @@ strong { color: var(--ink); font-weight: 700; }
 .vet-ribbon strong { color: #fff; font-weight: 500; }
 .vet-ribbon-more { color: var(--on-night-muted); }
 
-.site-header { background: rgba(255, 255, 255, 0.94); -webkit-backdrop-filter: saturate(1.4) blur(14px); backdrop-filter: saturate(1.4) blur(14px); border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 20; }
+.site-header { background: rgba(255, 255, 255, 0.94); -webkit-backdrop-filter: saturate(1.4) blur(14px); backdrop-filter: saturate(1.4) blur(14px); border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 20; padding-top: env(safe-area-inset-top); /* edge-to-edge phones (viewport-fit: cover): keep the logo and button below the status bar */ }
 .header-row { display: flex; align-items: center; gap: 36px; min-height: 72px; }
 .logo { display: flex; align-items: center; text-decoration: none; color: var(--ink); }
 .logo { gap: 10px; }
@@ -376,7 +376,7 @@ a.need:hover, button.need:hover { border-color: var(--ink); transform: translate
 .cta-band .btn-ghost:hover { background: #fff; color: var(--ink); border-color: #fff; }
 
 /* ---- Booking funnel and forms ---- */
-.funnel { margin: 28px 0 0; padding: clamp(20px, 4vw, 36px); scroll-margin-top: 96px; box-shadow: var(--shadow-md); }
+.funnel { margin: 28px 0 0; padding: clamp(20px, 4vw, 36px); scroll-margin-top: calc(96px + env(safe-area-inset-top)); box-shadow: var(--shadow-md); }
 .funnel h2 { font-size: clamp(1.35rem, 2.4vw, 1.75rem); }
 .funnel-steps { list-style: none; padding: 0; margin: 0 0 26px; display: flex; gap: 8px; flex-wrap: wrap; font-size: 0.84rem; font-weight: 600; color: var(--muted); }
 .funnel-steps li { display: flex; align-items: center; gap: 8px; padding: 4px 12px 4px 4px; border-radius: 999px; background: var(--sand); }
@@ -531,7 +531,7 @@ a.need:hover, button.need:hover { border-color: var(--ink); transform: translate
 }
 
 /* ---- Quick book in Jobber (home, pricing, /book step 1) ---- */
-.quick-book { display: grid; grid-template-columns: 1.1fr 1fr; gap: 20px 36px; align-items: center; margin-top: 28px; scroll-margin-top: 96px; }
+.quick-book { display: grid; grid-template-columns: 1.1fr 1fr; gap: 20px 36px; align-items: center; margin-top: 28px; scroll-margin-top: calc(96px + env(safe-area-inset-top)); }
 .quick-book.card { border-color: var(--green); background: linear-gradient(180deg, #fbfefb, #fff); }
 .quick-book-title { display: flex; align-items: center; gap: 10px; margin: 0 0 6px; font-family: var(--font-display); font-weight: 800; font-size: 1.25rem; letter-spacing: -0.02em; color: var(--ink); }
 .quick-book-title svg { color: var(--green-deep); }
